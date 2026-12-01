@@ -374,6 +374,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help="Confirm bulk deletion without prompting.")
     p.set_defaults(func=cmd_forget)
 
+    completion_parser = sub.add_parser("completion", help="Print shell completion script")
+    completion_parser.add_argument("shell", help="Target shell (bash, zsh)")
+    completion_parser.set_defaults(func=cmd_completion)
     return parser
 
 
@@ -382,8 +385,6 @@ def main(argv=None) -> int:
     return args.func(args)
 
 
-if __name__ == "__main__":
-    raise SystemExit(main())
 
 
 def _collect_subcommands(parser):
@@ -460,3 +461,6 @@ def cmd_completion(args):
     else:
         print(_gen_zsh(parser), end='')
     return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())

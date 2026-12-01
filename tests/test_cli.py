@@ -10,6 +10,20 @@ import pytest
 from agent_memory import __version__
 
 
+import subprocess
+import sys
+
+
+def run_cli(args):
+    result = subprocess.run(
+        [sys.executable, "-m", "agent_memory"] + args,
+        capture_output=True, text=True
+    )
+    return result
+
+
+
+
 def _run(tmp_path, *args, store_path=None, input_text=None):
     store = store_path or tmp_path / "memory.jsonl"
     return subprocess.run(
@@ -690,7 +704,7 @@ def test_cli_count_session_and_tag_filters(tmp_path):
 def test_completion_bash_contains_subcommands_and_flags():
     result = run_cli(["completion", "bash"])
     assert result.returncode == 0
-    for name in ("add", "list", "search", "delete", "export", "import", "stats", "tags", "clear", "help"):
+    for name in ("init", "remember", "recall", "list", "summary", "count", "sessions", "tags", "export", "forget"):
         assert name in result.stdout
     assert "--sort" in result.stdout
     assert "--dry-run" in result.stdout
@@ -699,7 +713,7 @@ def test_completion_bash_contains_subcommands_and_flags():
 def test_completion_zsh_contains_subcommands_and_flags():
     result = run_cli(["completion", "zsh"])
     assert result.returncode == 0
-    for name in ("add", "list", "search", "delete", "export", "import", "stats", "tags", "clear", "help"):
+    for name in ("init", "remember", "recall", "list", "summary", "count", "sessions", "tags", "export", "forget"):
         assert name in result.stdout
     assert "--sort" in result.stdout
     assert "--dry-run" in result.stdout
