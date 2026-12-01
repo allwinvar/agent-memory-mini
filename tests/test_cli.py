@@ -706,8 +706,13 @@ def test_completion_bash_contains_subcommands_and_flags():
     assert result.returncode == 0
     for name in ("init", "remember", "recall", "list", "summary", "count", "sessions", "tags", "export", "forget"):
         assert name in result.stdout
+    # at least one flag per subcommand
+    assert "--session" in result.stdout
     assert "--sort" in result.stdout
     assert "--dry-run" in result.stdout
+    assert "--format" in result.stdout
+    assert "--top" in result.stdout
+    assert "--days" in result.stdout
 
 
 def test_completion_zsh_contains_subcommands_and_flags():
@@ -715,8 +720,13 @@ def test_completion_zsh_contains_subcommands_and_flags():
     assert result.returncode == 0
     for name in ("init", "remember", "recall", "list", "summary", "count", "sessions", "tags", "export", "forget"):
         assert name in result.stdout
+    # at least one flag per subcommand
+    assert "--session" in result.stdout
     assert "--sort" in result.stdout
     assert "--dry-run" in result.stdout
+    assert "--format" in result.stdout
+    assert "--top" in result.stdout
+    assert "--days" in result.stdout
 
 
 def test_completion_unsupported_shell_exits_2():
