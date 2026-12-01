@@ -685,3 +685,28 @@ def test_cli_count_session_and_tag_filters(tmp_path):
     result = _run(tmp_path, "count", "--session", "home", "--tag", "auth")
     assert result.returncode == 0, result.stderr
     assert json.loads(result.stdout) == {"count": 0}
+
+
+def test_completion_bash_contains_subcommands_and_flags():
+    result = run_cli(["completion", "bash"])
+    assert result.returncode == 0
+    for name in ("add", "list", "search", "delete", "export", "import", "stats", "tags", "clear", "help"):
+        assert name in result.stdout
+    assert "--sort" in result.stdout
+    assert "--dry-run" in result.stdout
+
+
+def test_completion_zsh_contains_subcommands_and_flags():
+    result = run_cli(["completion", "zsh"])
+    assert result.returncode == 0
+    for name in ("add", "list", "search", "delete", "export", "import", "stats", "tags", "clear", "help"):
+        assert name in result.stdout
+    assert "--sort" in result.stdout
+    assert "--dry-run" in result.stdout
+
+
+def test_completion_unsupported_shell_exits_2():
+    result = run_cli(["completion", "fish"])
+    assert result.returncode == 2
+    assert "bash" in result.stderr
+    assert "zsh" in result.stderr
