@@ -101,3 +101,25 @@ Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Licence
 
 Code: MIT (see [LICENSE](LICENSE)).
+
+
+## Shell Completion
+
+```bash
+# Bash
+agent-memory completion bash > ~/.bash_completion.d/agent-memory
+
+# Zsh
+agent-memory completion zsh > ~/.zsh/completions/_agent-memory
+```
+
+
+## Shell Completion
+
+```bash
+# Bash
+agent-memory completion bash > ~/.bash_completion.d/agent-memory
+
+# Zsh
+agent-memory completion zsh > ~/.zsh/completions/_agent-memory
+```

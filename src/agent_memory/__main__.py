@@ -374,6 +374,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help="Confirm bulk deletion without prompting.")
     p.set_defaults(func=cmd_forget)
 
+    completion_parser = sub.add_parser("completion", help="Print shell completion script")
+    completion_parser.add_argument("shell", help="Target shell (bash, zsh)")
+    completion_parser.set_defaults(func=cmd_completion)
     return parser
 
 
@@ -381,6 +384,83 @@ def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
     return args.func(args)
 
+
+
+
+def _collect_subcommands(parser):
+    subcommands = {}
+    for action in parser._actions:
+        if isinstance(action, argparse._SubParsersAction):
+            for name, sub in action.choices.items():
+                flags = [opt for a in sub._actions for opt in a.option_strings]
+                subcommands[name] = flags
+    return subcommands
+
+
+def _gen_bash(parser):
+    subs = _collect_subcommands(parser)
+    sub_names = ' '.join(subs)
+    lines = [
+        '#!/usr/bin/env bash',
+        '_agent_memory() {',
+        '    local cur prev',
+        '    COMPREPLY=()',
+        '    cur="${COMP_WORDS[COMP_CWORD]}"',
+        '    prev="${COMP_WORDS[COMP_CWORD-1]}"',
+        '',
+        '    if [[ ${COMP_CWORD} -eq 1 ]]; then',
+        '        COMPREPLY=( $(compgen -W "' + sub_names + '" -- "$cur") )',
+        '        return',
+        '    fi',
+        '',
+        '    case "$prev" in',
+    ]
+    for name, flags in subs.items():
+        flag_list = ' '.join(flags)
+        lines.append('        ' + name + ')')
+        lines.append('            COMPREPLY=( $(compgen -W "' + flag_list + '" -- "$cur") )')
+        lines.append('            return')
+        lines.append('            ;;')
+    lines += ['        *)', '            COMPREPLY=()', '            ;;', '    esac', '}', '', 'complete -F _agent_memory agent-memory']
+    return chr(10).join(lines) + chr(10)
+
+
+def _gen_zsh(parser):
+    subs = _collect_subcommands(parser)
+    lines = [
+        '#compdef agent-memory',
+        '',
+        '_agent_memory() {',
+        '    local -a commands',
+        '    commands=(' + ' '.join(subs) + ')',
+        '',
+        '    if (( CURRENT == 2 )); then',
+        '        _describe -t commands "command" commands',
+        '        return',
+        '    fi',
+        '',
+        '    case "${words[2]}" in',
+    ]
+    for name, flags in subs.items():
+        flag_args = ' '.join('"' + f + '"' for f in flags)
+        lines.append('        ' + name + ')')
+        lines.append('            _arguments ' + flag_args)
+        lines.append('            ;;')
+    lines += ['    esac', '}', '', '_agent_memory']
+    return chr(10).join(lines) + chr(10)
+
+
+def cmd_completion(args):
+    supported = ('bash', 'zsh')
+    if args.shell not in supported:
+        print('error: unsupported shell ' + args.shell + '. Supported: bash, zsh', file=sys.stderr)
+        return 2
+    parser = build_parser()
+    if args.shell == 'bash':
+        print(_gen_bash(parser), end='')
+    else:
+        print(_gen_zsh(parser), end='')
+    return 0
 
 if __name__ == "__main__":
     raise SystemExit(main())
